@@ -53,28 +53,47 @@
 
   // Verify a token: confirm identity and access to the data repo.
   async function verifyToken(token) {
-    const userRes = await fetch(`${API}/user`, { headers: headers(token) });
-    if (userRes.status === 401) {
-      throw new Error("That token was rejected. Double-check you copied it all.");
+    // The repo check is the real gate: a fine-grained token scoped to the
+    // data repo can read this even with no account ("user") permissions.
+    let repoRes;
+    try {
+      repoRes = await fetch(`${API}/repos/${cfg.owner}/${cfg.dataRepo}`, {
+        headers: headers(token),
+      });
+    } catch (e) {
+      throw new Error("Couldn't reach GitHub. Check your internet connection.");
     }
-    if (!userRes.ok) {
-      throw new Error(`GitHub returned ${userRes.status} while checking the token.`);
-    }
-    const user = await userRes.json();
 
-    const repoRes = await fetch(
-      `${API}/repos/${cfg.owner}/${cfg.dataRepo}`,
-      { headers: headers(token) }
-    );
+    if (repoRes.status === 401) {
+      throw new Error("That token was rejected. Regenerate it and copy the whole value.");
+    }
+    if (repoRes.status === 403) {
+      throw new Error(
+        `Token can't access ${cfg.owner}/${cfg.dataRepo}. It needs Contents (read/write) on that repo.`
+      );
+    }
     if (repoRes.status === 404) {
       throw new Error(
-        `Can't reach ${cfg.owner}/${cfg.dataRepo}. Make sure the token has access to that repo.`
+        `Can't find ${cfg.owner}/${cfg.dataRepo}. Make sure the token lists that exact repo under Repository access.`
       );
     }
     if (!repoRes.ok) {
       throw new Error(`GitHub returned ${repoRes.status} while checking repo access.`);
     }
-    return user.login;
+
+    // Prefer the repo owner for the badge; fall back to GET /user only if the
+    // token happens to allow it. Never fail sign-in just because /user errors.
+    let login = cfg.owner;
+    try {
+      const userRes = await fetch(`${API}/user`, { headers: headers(token) });
+      if (userRes.ok) {
+        const user = await userRes.json();
+        if (user && user.login) login = user.login;
+      }
+    } catch (e) {
+      /* ignore: /user is optional */
+    }
+    return login;
   }
 
   // Default empty database.
