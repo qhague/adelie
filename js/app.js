@@ -281,7 +281,11 @@
   async function handleLogin(e) {
     e.preventDefault();
     const token = tokenInput.value.trim();
-    if (!token) return;
+    if (!token) {
+      showLoginError("Paste your GitHub token first, then press Sign in.");
+      tokenInput.focus();
+      return;
+    }
     hideLoginError();
     loginButton.disabled = true;
     loginButton.textContent = "Signing in...";
