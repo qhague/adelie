@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Countdowns &middot; Petal Planner</title>
+    <link rel="preconnect" href="https://api.github.com" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="petal-field" aria-hidden="true"></div>
+
+    <div id="app-screen" class="app-screen" hidden>
+      <header class="app-header">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">&#127802;</span>
+          <span class="brand-name">Petal Planner</span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="index.html" data-nav>Home</a>
+          <a href="planner.html" data-nav>Planner</a>
+          <a href="countdowns.html" data-nav>Countdowns</a>
+        </nav>
+        <div class="header-right">
+          <span id="save-status" class="save-status" aria-live="polite"></span>
+          <span id="user-badge" class="user-badge"></span>
+          <button id="signout-button" class="btn btn-ghost" type="button">
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      <main class="countdowns-page">
+        <section class="card">
+          <div class="card-head"><h2>Add a countdown</h2></div>
+          <form id="cd-form" class="cd-form">
+            <input
+              id="cd-title"
+              class="text-input"
+              type="text"
+              placeholder="e.g. Calculus Final"
+              maxlength="80"
+              required
+            />
+            <input id="cd-date" class="text-input" type="date" required />
+            <select id="cd-emoji" class="text-input cd-emoji-select" aria-label="Icon">
+              <option value="&#9873;">&#9873; Flag</option>
+              <option value="&#128218;">&#128218; Exam</option>
+              <option value="&#127881;">&#127881; Event</option>
+              <option value="&#10084;">&#10084; Special</option>
+              <option value="&#9992;">&#9992; Trip</option>
+              <option value="&#127874;">&#127874; Birthday</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>Upcoming</h2></div>
+          <div id="cd-upcoming" class="cd-grid"></div>
+          <p id="cd-upcoming-empty" class="mini-empty" hidden>
+            No upcoming countdowns. Add one above! &#127800;
+          </p>
+        </section>
+
+        <section class="card" id="cd-past-card" hidden>
+          <div class="card-head"><h2>Past</h2></div>
+          <div id="cd-past" class="cd-grid cd-grid-past"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/github-store.js"></script>
+    <script src="js/gcal.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/countdowns-page.js"></script>
+  </body>
+</html>

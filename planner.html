@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planner &middot; Petal Planner</title>
+    <link rel="preconnect" href="https://api.github.com" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="petal-field" aria-hidden="true"></div>
+
+    <div id="app-screen" class="app-screen" hidden>
+      <header class="app-header">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">&#127802;</span>
+          <span class="brand-name">Petal Planner</span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="index.html" data-nav>Home</a>
+          <a href="planner.html" data-nav>Planner</a>
+          <a href="countdowns.html" data-nav>Countdowns</a>
+        </nav>
+        <div class="header-right">
+          <span id="save-status" class="save-status" aria-live="polite"></span>
+          <span id="user-badge" class="user-badge"></span>
+          <button id="signout-button" class="btn btn-ghost" type="button">
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      <main class="planner-page">
+        <div class="view-bar">
+          <div class="view-toggle" role="tablist" aria-label="View">
+            <button class="view-tab" data-view="day" type="button">Day</button>
+            <button class="view-tab" data-view="week" type="button">Week</button>
+            <button class="view-tab" data-view="month" type="button">Month</button>
+          </div>
+          <div class="date-nav">
+            <button id="prev-btn" class="btn btn-round" type="button" aria-label="Previous">&#8592;</button>
+            <h2 id="range-label" class="range-label"></h2>
+            <button id="next-btn" class="btn btn-round" type="button" aria-label="Next">&#8594;</button>
+            <button id="today-btn" class="btn btn-link" type="button">Today</button>
+          </div>
+        </div>
+
+        <div id="view-root" class="view-root"></div>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/github-store.js"></script>
+    <script src="js/gcal.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/planner.js"></script>
+  </body>
+</html>

@@ -129,7 +129,15 @@
 
   // Default empty database.
   function emptyData() {
-    return { days: {} };
+    return { days: {}, countdowns: [] };
+  }
+
+  // Ensure a loaded object has every expected top-level field.
+  function normalize(obj) {
+    const data = obj && typeof obj === "object" ? obj : {};
+    if (!data.days || typeof data.days !== "object") data.days = {};
+    if (!Array.isArray(data.countdowns)) data.countdowns = [];
+    return data;
   }
 
   // Load the JSON database. Returns parsed object (empty if file missing).
@@ -154,11 +162,7 @@
     shaCache = payload.sha;
     try {
       const text = decodeBase64(payload.content || "");
-      const parsed = JSON.parse(text);
-      if (!parsed || typeof parsed !== "object" || !parsed.days) {
-        return emptyData();
-      }
-      return parsed;
+      return normalize(JSON.parse(text));
     } catch (e) {
       return emptyData();
     }
