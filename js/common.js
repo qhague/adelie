@@ -174,6 +174,9 @@
       setSaveStatus("error", err.message);
     }
     if (window.GCal && window.GCal.init) window.GCal.init();
+    if (window.StudyTimer && window.StudyTimer.paintBackground) {
+      window.StudyTimer.paintBackground();
+    }
     if (opts.render) opts.render(App.data);
   }
 

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study &middot; Petal Planner</title>
+    <link rel="preconnect" href="https://api.github.com" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="petal-field" aria-hidden="true"></div>
+
+    <div id="app-screen" class="app-screen" hidden>
+      <header class="app-header">
+        <a class="brand" href="index.html">
+          <span class="brand-mark" aria-hidden="true">&#127802;</span>
+          <span class="brand-name">Petal Planner</span>
+        </a>
+        <nav class="main-nav" aria-label="Main">
+          <a href="index.html" data-nav>Home</a>
+          <a href="planner.html" data-nav>Planner</a>
+          <a href="study.html" data-nav>Study</a>
+          <a href="countdowns.html" data-nav>Countdowns</a>
+        </nav>
+        <div class="header-right">
+          <span id="save-status" class="save-status" aria-live="polite"></span>
+          <span id="user-badge" class="user-badge"></span>
+          <button id="signout-button" class="btn btn-ghost" type="button">
+            Sign out
+          </button>
+        </div>
+      </header>
+
+      <main class="study-page">
+        <section class="card study-hero">
+          <div class="card-head"><h2>Study stopwatch</h2></div>
+          <div id="study-timer"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h2>This week's garden</h2></div>
+          <div id="study-garden"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Time studied</h2>
+            <div class="view-toggle stats-toggle" role="tablist" aria-label="Range">
+              <button class="view-tab stat-tab" data-range="day" type="button">Day</button>
+              <button class="view-tab stat-tab" data-range="week" type="button">Week</button>
+              <button class="view-tab stat-tab" data-range="month" type="button">Month</button>
+              <button class="view-tab stat-tab" data-range="year" type="button">Year</button>
+            </div>
+          </div>
+          <p id="stat-headline" class="stat-headline"></p>
+          <div id="stat-chart" class="stat-chart"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/github-store.js"></script>
+    <script src="js/gcal.js"></script>
+    <script src="js/study.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/study-page.js"></script>
+  </body>
+</html>

@@ -304,6 +304,53 @@ a { color: inherit; }
 .cd-edit-actions { display: flex; gap: 0.4rem; }
 .cd-grid-past .cd-num { color: var(--rose-muted); }
 
+/* ---------- Study: background earned flowers ---------- */
+.earned-bloom {
+  position: absolute;
+  opacity: 0.16;
+  transform: translate(-50%, -50%) rotate(-6deg);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Study stopwatch ---------- */
+.study-home-card { grid-column: 1 / -1; }
+.study-home-layout { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.study-home-layout #study-timer-home { flex: 0 0 auto; min-width: 220px; }
+.study-home-layout #study-garden-home { flex: 1; }
+
+.study-timer { text-align: center; }
+.study-hero .study-timer { padding: 0.5rem 0; }
+.study-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 2.8rem; font-weight: 800; color: var(--rose-text);
+  letter-spacing: 1px; line-height: 1.1;
+}
+.study-clock.is-running { color: var(--hot-pink); animation: clockPulse 1.6s ease-in-out infinite; }
+@keyframes clockPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
+.study-btn { margin: 0.6rem 0 0.4rem; }
+.study-sub { color: var(--rose-muted); font-size: 0.9rem; }
+.study-sub strong { color: var(--hot-pink); }
+
+/* ---------- Study garden ---------- */
+.study-garden { display: flex; flex-wrap: wrap; gap: 0.15rem; font-size: 1.5rem; line-height: 1.4; min-height: 1.6rem; }
+.garden-bloom { display: inline-block; animation: bloomPop 0.4s ease both; }
+@keyframes bloomPop { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.garden-hint { color: var(--rose-muted); font-size: 0.9rem; font-style: italic; }
+
+/* ---------- Study stats ---------- */
+.stats-toggle .view-tab { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+.stat-headline { margin: 0 0 0.8rem; font-size: 1.3rem; font-weight: 800; color: var(--hot-pink); }
+.stat-chart { display: flex; align-items: flex-end; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.3rem; }
+.bar-col { flex: 1 0 34px; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+.bar-val { font-size: 0.68rem; color: var(--rose-muted); font-weight: 600; min-height: 0.9rem; }
+.bar-track { width: 70%; max-width: 32px; height: 130px; background: var(--blush); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+.bar-fill { width: 100%; background: linear-gradient(to top, var(--hot-pink), var(--petal)); border-radius: 8px 8px 0 0; min-height: 2px; transition: height 0.3s ease; }
+.bar-fill.is-zero { min-height: 0; }
+.bar-col.is-current .bar-fill { background: linear-gradient(to top, var(--hot-pink-dark), var(--hot-pink)); }
+.bar-col.is-current .bar-label { color: var(--hot-pink); font-weight: 800; }
+.bar-label { font-size: 0.7rem; color: var(--rose-muted); white-space: nowrap; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .home-grid { grid-template-columns: 1fr; }
@@ -359,6 +406,13 @@ a { color: inherit; }
   .icon-btn { width: 34px; height: 34px; font-size: 0.95rem; }
   .task-check { width: 26px; height: 26px; }
   .btn-round { width: 44px; height: 44px; }
+
+  /* Study: stack timer above garden, slightly smaller clock */
+  .study-home-layout { flex-direction: column; align-items: stretch; }
+  .study-home-layout #study-timer-home { min-width: 0; }
+  .study-clock { font-size: 2.4rem; }
+  .stats-toggle { flex-wrap: wrap; }
+  .card-head { flex-wrap: wrap; }
 
   /* Countdowns: two per row, compact form */
   .cd-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }

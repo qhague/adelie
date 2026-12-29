@@ -98,12 +98,23 @@
     }
   }
 
+  function renderStudy() {
+    if (!window.StudyTimer) return;
+    window.StudyTimer.renderGarden(document.getElementById("study-garden-home"), { cap: 40 });
+    window.StudyTimer.mountWidget(document.getElementById("study-timer-home"), {
+      onChange: () => {
+        window.StudyTimer.renderGarden(document.getElementById("study-garden-home"), { cap: 40 });
+      },
+    });
+  }
+
   function render() {
     document.getElementById("greeting").textContent = greetingText();
     document.getElementById("today-line").textContent = App.formatLong(App.todayKey());
     renderToday();
     renderCountdowns();
     renderStats();
+    renderStudy();
   }
 
   document.addEventListener("petal:synced", render);

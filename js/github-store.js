@@ -129,7 +129,7 @@
 
   // Default empty database.
   function emptyData() {
-    return { days: {}, countdowns: [] };
+    return { days: {}, countdowns: [], study: { daily: {}, running: null } };
   }
 
   // Ensure a loaded object has every expected top-level field.
@@ -137,6 +137,9 @@
     const data = obj && typeof obj === "object" ? obj : {};
     if (!data.days || typeof data.days !== "object") data.days = {};
     if (!Array.isArray(data.countdowns)) data.countdowns = [];
+    if (!data.study || typeof data.study !== "object") data.study = {};
+    if (!data.study.daily || typeof data.study.daily !== "object") data.study.daily = {};
+    if (!data.study.running) data.study.running = null;
     return data;
   }
 
