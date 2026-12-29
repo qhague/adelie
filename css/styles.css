@@ -24,6 +24,8 @@ html, body { margin: 0; padding: 0; }
 body {
   font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
   color: var(--rose-text);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background:
     radial-gradient(circle at 12% 18%, rgba(255, 182, 213, 0.35), transparent 42%),
     radial-gradient(circle at 88% 12%, rgba(247, 216, 255, 0.4), transparent 40%),
@@ -306,14 +308,70 @@ a { color: inherit; }
 @media (max-width: 860px) {
   .home-grid { grid-template-columns: 1fr; }
 }
+
+/* Tablets / large phones: nav becomes a full-width pill tab bar */
 @media (max-width: 760px) {
   .week-grid { grid-template-columns: 1fr 1fr; }
-  .main-nav { order: 3; width: 100%; }
+  .app-header { gap: 0.5rem 0.6rem; }
+  .brand { order: 1; }
+  .header-right { order: 2; margin-left: auto; }
+  .main-nav {
+    order: 3; width: 100%;
+    background: #fff; border: 2px solid var(--blush);
+    border-radius: 999px; padding: 0.25rem; box-shadow: var(--shadow-soft);
+    gap: 0.2rem;
+  }
+  .main-nav a { flex: 1; text-align: center; padding: 0.55rem 0.4rem; }
 }
+
+/* Phones */
 @media (max-width: 560px) {
+  .app-screen { padding: 0.75rem 0.8rem 3rem; }
+  .app-header { padding: 0.4rem 0 0.75rem; }
+  .brand { font-size: 1.15rem; }          /* keep the cute name on phones */
+  .brand-name { display: inline; }
+  .header-right { gap: 0.4rem; }
+  .save-status { min-width: 0; }
+
+  .hero-card { padding: 1.2rem 1.1rem; }
+  .hero-greeting { font-size: 1.5rem; }
+  .card { padding: 1rem; }
+
+  /* View bar: stacked, each control full width */
+  .view-bar { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .view-toggle { display: flex; width: 100%; }
+  .view-tab { flex: 1; padding: 0.6rem 0; }
+  .date-nav { justify-content: space-between; }
+  .range-label { flex: 1; font-size: 1.05rem; min-width: 0; }
+
+  /* Week stacks to a single column */
   .week-grid { grid-template-columns: 1fr; }
-  .month-cell { min-height: 56px; }
-  .month-count { font-size: 0.6rem; }
-  .brand-name { display: none; }
-  .view-bar { justify-content: center; }
+  .week-col { min-height: 0; }
+
+  /* Month: tighter gaps so cells stay tappable and counts readable */
+  .month-grid { gap: 0.25rem; }
+  .month-cell { min-height: 60px; padding: 0.3rem; border-radius: 10px; }
+  .month-dnum { font-size: 0.88rem; }
+  .month-count { font-size: 0.66rem; padding: 0.02rem 0.35rem; }
+  .month-dow { font-size: 0.62rem; }
+
+  /* Bigger tap targets */
+  .icon-btn { width: 34px; height: 34px; font-size: 0.95rem; }
+  .task-check { width: 26px; height: 26px; }
+  .btn-round { width: 44px; height: 44px; }
+
+  /* Countdowns: two per row, compact form */
+  .cd-grid { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .cd-card { padding: 0.85rem 0.7rem; }
+  .cd-num { font-size: 2.2rem; }
+  .cd-form { gap: 0.5rem; }
+  .cd-form .text-input, .cd-emoji-select { min-width: 0; flex: 1 1 100%; }
+  .cd-form .btn { flex: 1 1 100%; }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .cd-grid { grid-template-columns: 1fr; }
+  .month-cell { min-height: 52px; }
+  .user-badge { display: none; }   /* save space; Sign out stays */
 }
