@@ -3,6 +3,15 @@
 (function () {
   const Store = window.Store;
 
+  // ---------- Service worker (PWA / app mode) ----------
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").catch(() => {
+        /* offline support is optional; ignore registration failures */
+      });
+    });
+  }
+
   // ---------- Date helpers ----------
   function toKey(d) {
     const y = d.getFullYear();

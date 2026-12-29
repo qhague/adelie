@@ -1,0 +1,22 @@
+{
+  "name": "Petal Planner",
+  "short_name": "Petal",
+  "description": "A cute pink flowery planner with tasks, countdowns, and a study stopwatch.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fffafc",
+  "theme_color": "#ff5fa2",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Planner", "url": "./planner.html" },
+    { "name": "Study", "url": "./study.html" },
+    { "name": "Countdowns", "url": "./countdowns.html" }
+  ]
+}
