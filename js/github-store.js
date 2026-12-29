@@ -9,23 +9,54 @@
   // Contents API's update requirement and avoid 409 conflicts.
   let shaCache = null;
 
+  // In-memory session, so the tab keeps working even if the browser blocks or
+  // silently drops localStorage writes (private modes, storage partitioning).
+  let sessionToken = "";
+  let sessionLogin = "";
+
+  function safeGet(key) {
+    try {
+      return localStorage.getItem(key) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function safeSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch (e) {
+      /* ignore: in-memory session still works for this tab */
+    }
+  }
+  function safeRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
   function getToken() {
-    return localStorage.getItem(cfg.tokenKey) || "";
+    return sessionToken || safeGet(cfg.tokenKey);
   }
 
   function setSession(token, login) {
-    localStorage.setItem(cfg.tokenKey, token);
-    localStorage.setItem(cfg.loginKey, login || "");
+    sessionToken = token || "";
+    sessionLogin = login || "";
+    safeSet(cfg.tokenKey, sessionToken);
+    safeSet(cfg.loginKey, sessionLogin);
   }
 
   function clearSession() {
-    localStorage.removeItem(cfg.tokenKey);
-    localStorage.removeItem(cfg.loginKey);
+    sessionToken = "";
+    sessionLogin = "";
+    safeRemove(cfg.tokenKey);
+    safeRemove(cfg.loginKey);
     shaCache = null;
   }
 
   function getLogin() {
-    return localStorage.getItem(cfg.loginKey) || "";
+    return sessionLogin || safeGet(cfg.loginKey);
   }
 
   function isSignedIn() {

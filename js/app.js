@@ -84,10 +84,8 @@
       await Store.save(data, message || "Update planner");
       setSaveStatus("saved");
     } catch (err) {
+      // Show the error but keep the session; the user can retry without losing work.
       setSaveStatus("error", err.message);
-      if (/sign in again|session expired/i.test(err.message)) {
-        setTimeout(signOut, 1500);
-      }
     }
   }
 
@@ -152,6 +150,8 @@
     taskList.innerHTML = "";
     const tasks = tasksFor(selectedKey);
     emptyState.hidden = tasks.length > 0;
+    // Restore the friendly empty-state text (showLoadError may have replaced it).
+    emptyState.textContent = "Nothing planned yet. Add your first task! \u2661";
 
     tasks.forEach((task) => {
       const li = document.createElement("li");
@@ -328,14 +328,29 @@
     try {
       data = await Store.load();
       setSaveStatus("");
+      render();
     } catch (err) {
-      setSaveStatus("error", err.message);
+      // Stay on the app screen and show the real error instead of silently
+      // bouncing back to the login page.
       data = Store.emptyData();
-      if (/sign in again|session expired/i.test(err.message)) {
-        setTimeout(signOut, 1500);
-      }
+      setSaveStatus("error", "Couldn't load");
+      render();
+      showLoadError(err.message);
     }
-    render();
+  }
+
+  function showLoadError(message) {
+    emptyState.hidden = false;
+    emptyState.innerHTML = "";
+    const msg = document.createElement("div");
+    msg.textContent = message;
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "btn btn-primary";
+    retry.style.marginTop = "0.75rem";
+    retry.textContent = "Try again";
+    retry.addEventListener("click", enterApp);
+    emptyState.append(msg, retry);
   }
 
   // --- Wire up events ---
