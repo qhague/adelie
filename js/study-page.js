@@ -63,10 +63,18 @@
     renderChart();
   }
 
+  function renderSeen() {
+    window.StudyTimer.renderSeenGarden(document.getElementById("seen-garden"), { cap: 600 });
+    const c = window.StudyTimer.seenCount();
+    const cnt = document.getElementById("seen-count");
+    if (cnt) cnt.textContent = c ? "\u00B7 " + c + " all-time" : "";
+  }
+
   function refreshAll() {
     if (widget) widget.paint();
     renderGarden();
     renderChart();
+    renderSeen();
   }
 
   function setNote(msg, isError) {
@@ -106,12 +114,14 @@
       onChange: () => {
         renderGarden();
         renderChart();
+        renderSeen();
       },
     });
     const subBtn = document.getElementById("adj-subtract");
     if (subBtn) subBtn.addEventListener("click", onSubtract);
     renderGarden();
     setRange(range);
+    renderSeen();
   }
 
   document.querySelectorAll(".stat-tab").forEach((t) => {

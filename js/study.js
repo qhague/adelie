@@ -28,17 +28,55 @@
   // generator's hashing makes even adjacent seeds look very different.
   const WEEK_STRIDE = 2246822519; // 0x85EBCA77, odd => coprime to 2^32
 
-  function currentWeekIndex() {
-    const sow = App.startOfWeek(new Date());
+  function weekIndexForDate(d) {
+    const sow = App.startOfWeek(d);
     // Count whole weeks from the epoch using a UTC day number so daylight-
     // saving shifts can't nudge the division across a boundary.
     const days = Math.round(Date.parse(App.toKey(sow) + "T00:00:00Z") / 86400000);
     return Math.floor(days / 7);
   }
 
+  function currentWeekIndex() {
+    return weekIndexForDate(new Date());
+  }
+
+  // Base seed for a week's garden (its first flower).
+  function weekBaseSeed(weekIndex) {
+    return (((weekIndex >>> 0) * WEEK_STRIDE)) >>> 0;
+  }
+
   // Deterministic seed for the i-th flower of the current week.
   function flowerSeed(i) {
-    return (((currentWeekIndex() >>> 0) * WEEK_STRIDE) + i) >>> 0;
+    return (weekBaseSeed(currentWeekIndex()) + i) >>> 0;
+  }
+
+  // Every flower seed earned across all weeks that have study time (including
+  // the current week and any live running session), oldest week first.
+  function seenFlowerSeeds() {
+    const daily = study().daily;
+    const byWeek = {};
+    Object.keys(daily).forEach((k) => {
+      const wi = weekIndexForDate(App.fromKey(k));
+      byWeek[wi] = (byWeek[wi] || 0) + daily[k];
+    });
+    if (isRunning()) {
+      const wi = currentWeekIndex();
+      byWeek[wi] = (byWeek[wi] || 0) + liveSeconds();
+    }
+    const seeds = [];
+    Object.keys(byWeek)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .forEach((wi) => {
+        const flowers = Math.floor(byWeek[wi] / 3600);
+        const base = weekBaseSeed(wi);
+        for (let i = 0; i < flowers; i++) seeds.push((base + i) >>> 0);
+      });
+    return seeds;
+  }
+
+  function seenCount() {
+    return seenFlowerSeeds().length;
   }
 
   function rngFromSeed(seed) {
@@ -322,6 +360,36 @@
     }
   }
 
+  // ---------- Collected garden (every flower earned, all weeks) ----------
+  function renderSeenGarden(container, opts) {
+    if (!container) return;
+    const cap = (opts && opts.cap) || 600;
+    const seeds = seenFlowerSeeds();
+    container.innerHTML = "";
+    container.classList.add("study-garden");
+    if (seeds.length === 0) {
+      const hint = document.createElement("span");
+      hint.className = "garden-hint";
+      hint.textContent = "Flowers you grow each week are collected here \u{1F331}";
+      container.appendChild(hint);
+      return;
+    }
+    const n = Math.min(seeds.length, cap);
+    for (let i = 0; i < n; i++) {
+      const span = document.createElement("span");
+      span.className = "garden-bloom";
+      span.innerHTML = flowerSVG(seeds[i]);
+      span.style.animationDelay = (i % 12) * 0.05 + "s";
+      container.appendChild(span);
+    }
+    if (seeds.length > cap) {
+      const more = document.createElement("span");
+      more.className = "garden-hint garden-more";
+      more.textContent = "+" + (seeds.length - cap) + " more";
+      container.appendChild(more);
+    }
+  }
+
   // ---------- Background flowers (subtle, across pages) ----------
   function paintBackground() {
     const field = document.querySelector(".petal-field");
@@ -455,6 +523,9 @@
     fmtHours,
     mountWidget,
     renderGarden,
+    renderSeenGarden,
+    seenFlowerSeeds,
+    seenCount,
     paintBackground,
     flowerSVG,
     daySeries,
