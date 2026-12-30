@@ -84,6 +84,39 @@
     else start();
   }
 
+  // Remove up to `secs` seconds from this week's logged time, taking from the
+  // most recent day first and clamping each day at 0. Used to fix an
+  // accidentally long session (timer left running). Fewer seconds => fewer
+  // flowers. Returns the number of seconds actually removed.
+  function subtract(secs) {
+    secs = Math.max(0, Math.floor(secs || 0));
+    if (!secs) return 0;
+    const start = App.startOfWeek(new Date());
+    const keys = [];
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(start);
+      dt.setDate(start.getDate() + i);
+      keys.push(App.toKey(dt));
+    }
+    let remaining = secs;
+    for (let i = keys.length - 1; i >= 0 && remaining > 0; i--) {
+      const k = keys[i];
+      const have = study().daily[k] || 0;
+      if (!have) continue;
+      const take = Math.min(have, remaining);
+      study().daily[k] = have - take;
+      if (!study().daily[k]) delete study().daily[k];
+      remaining -= take;
+    }
+    const removed = secs - remaining;
+    if (removed > 0) {
+      App.scheduleSave("Adjust study time");
+      emit();
+      paintBackground();
+    }
+    return removed;
+  }
+
   function emit() {
     document.dispatchEvent(new CustomEvent("petal:study"));
   }
@@ -307,6 +340,7 @@
     start,
     stop,
     toggle,
+    subtract,
     weekSeconds,
     flowersThisWeek,
     fmtClock,

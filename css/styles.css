@@ -332,6 +332,48 @@ a { color: inherit; }
 .study-sub { color: var(--rose-muted); font-size: 0.9rem; }
 .study-sub strong { color: var(--hot-pink); }
 
+/* ---------- Adjust / subtract time ---------- */
+.study-adjust {
+  margin: 0.9rem auto 0;
+  max-width: 420px;
+  text-align: left;
+  border-top: 1px dashed var(--blush-deep);
+  padding-top: 0.7rem;
+}
+.study-adjust > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--rose-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+.study-adjust > summary::-webkit-details-marker { display: none; }
+.study-adjust > summary:hover { color: var(--hot-pink); }
+.study-adjust[open] > summary { color: var(--hot-pink); }
+.adjust-body { margin-top: 0.7rem; }
+.adjust-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.adjust-field { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.8rem; color: var(--rose-muted); }
+.adjust-field input {
+  width: 5rem;
+  padding: 0.45rem 0.5rem;
+  border: 2px solid var(--blush-deep);
+  border-radius: 10px;
+  color: var(--rose-text);
+  outline: none;
+  font-size: 1rem;
+  text-align: center;
+}
+.adjust-btn { white-space: nowrap; }
+.adjust-note { margin: 0.6rem 0 0; font-size: 0.82rem; color: var(--rose-muted); text-align: center; }
+.adjust-note.is-error { color: #c0366b; }
+
 /* ---------- Study garden ---------- */
 .study-garden { display: flex; flex-wrap: wrap; gap: 0.15rem; font-size: 1.5rem; line-height: 1.4; min-height: 1.6rem; }
 .garden-bloom { display: inline-block; animation: bloomPop 0.4s ease both; }

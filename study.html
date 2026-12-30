@@ -44,6 +44,26 @@
         <section class="card study-hero">
           <div class="card-head"><h2>Study stopwatch</h2></div>
           <div id="study-timer"></div>
+          <details class="study-adjust">
+            <summary>Timer left running? Subtract time &#128203;</summary>
+            <div class="adjust-body">
+              <div class="adjust-row">
+                <label class="adjust-field">
+                  <span>Hours</span>
+                  <input type="number" id="adj-hours" min="0" step="1" value="0" inputmode="numeric" />
+                </label>
+                <label class="adjust-field">
+                  <span>Minutes</span>
+                  <input type="number" id="adj-mins" min="0" max="59" step="1" value="0" inputmode="numeric" />
+                </label>
+                <button type="button" id="adj-subtract" class="btn btn-ghost adjust-btn">&minus; Subtract</button>
+              </div>
+              <p id="adj-note" class="adjust-note">
+                Stop the timer first, then remove the extra time. This lowers your
+                week total, so some flowers may close up. &#128832;
+              </p>
+            </div>
+          </details>
         </section>
 
         <section class="card">

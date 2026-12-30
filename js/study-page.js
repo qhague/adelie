@@ -1,6 +1,7 @@
 // Study page: stopwatch, weekly garden, and day/week/month/year breakdowns.
 (function () {
   let range = "week";
+  let widget = null;
 
   function renderGarden() {
     window.StudyTimer.renderGarden(document.getElementById("study-garden"));
@@ -62,13 +63,53 @@
     renderChart();
   }
 
+  function refreshAll() {
+    if (widget) widget.paint();
+    renderGarden();
+    renderChart();
+  }
+
+  function setNote(msg, isError) {
+    const note = document.getElementById("adj-note");
+    if (!note) return;
+    note.textContent = msg;
+    note.classList.toggle("is-error", !!isError);
+  }
+
+  function onSubtract() {
+    if (window.StudyTimer.isRunning()) {
+      setNote("Stop the timer first, then subtract the extra time.", true);
+      return;
+    }
+    const hoursEl = document.getElementById("adj-hours");
+    const minsEl = document.getElementById("adj-mins");
+    const hours = Math.max(0, Math.floor(Number(hoursEl.value) || 0));
+    const mins = Math.max(0, Math.floor(Number(minsEl.value) || 0));
+    const secs = hours * 3600 + mins * 60;
+    if (secs <= 0) {
+      setNote("Enter how many hours or minutes to remove.", true);
+      return;
+    }
+    const removed = window.StudyTimer.subtract(secs);
+    hoursEl.value = "0";
+    minsEl.value = "0";
+    if (removed <= 0) {
+      setNote("There's no logged time this week to remove.", true);
+    } else {
+      setNote("Removed " + window.StudyTimer.fmtHours(removed) + " from this week.", false);
+    }
+    refreshAll();
+  }
+
   function render() {
-    window.StudyTimer.mountWidget(document.getElementById("study-timer"), {
+    widget = window.StudyTimer.mountWidget(document.getElementById("study-timer"), {
       onChange: () => {
         renderGarden();
         renderChart();
       },
     });
+    const subBtn = document.getElementById("adj-subtract");
+    if (subBtn) subBtn.addEventListener("click", onSubtract);
     renderGarden();
     setRange(range);
   }
