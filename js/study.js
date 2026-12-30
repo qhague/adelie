@@ -20,6 +20,27 @@
     [348, 372], // rose / red-pink (wraps past 360)
   ];
 
+  // Each week starts its flower seeds at a different point in the ~4.3e9 (2^32)
+  // seed space, so every week grows a fresh-looking garden. We offset by the
+  // week index times a large constant that is odd (hence coprime to 2^32), so
+  // the per-week starting seeds are spread evenly and never collide across a
+  // 2^32-week span. Flowers within a week are base, base+1, base+2, ...; the
+  // generator's hashing makes even adjacent seeds look very different.
+  const WEEK_STRIDE = 2246822519; // 0x85EBCA77, odd => coprime to 2^32
+
+  function currentWeekIndex() {
+    const sow = App.startOfWeek(new Date());
+    // Count whole weeks from the epoch using a UTC day number so daylight-
+    // saving shifts can't nudge the division across a boundary.
+    const days = Math.round(Date.parse(App.toKey(sow) + "T00:00:00Z") / 86400000);
+    return Math.floor(days / 7);
+  }
+
+  // Deterministic seed for the i-th flower of the current week.
+  function flowerSeed(i) {
+    return (((currentWeekIndex() >>> 0) * WEEK_STRIDE) + i) >>> 0;
+  }
+
   function rngFromSeed(seed) {
     let s = (seed * 2654435761) >>> 0;
     s = s || 1;
@@ -295,7 +316,7 @@
     for (let i = 0; i < n; i++) {
       const span = document.createElement("span");
       span.className = "garden-bloom";
-      span.innerHTML = flowerSVG(i);
+      span.innerHTML = flowerSVG(flowerSeed(i));
       span.style.animationDelay = (i % 10) * 0.08 + "s";
       container.appendChild(span);
     }
@@ -310,7 +331,7 @@
     for (let i = 0; i < n; i++) {
       const span = document.createElement("span");
       span.className = "earned-bloom";
-      span.innerHTML = flowerSVG(i);
+      span.innerHTML = flowerSVG(flowerSeed(i));
       // Deterministic-ish scatter so it does not jump around every repaint.
       const seed = (i * 97) % 100;
       const seed2 = (i * 53) % 100;
