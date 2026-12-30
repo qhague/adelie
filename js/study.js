@@ -7,7 +7,94 @@
 // weekly total only sums the current Sunday-Saturday window; historical daily
 // data is kept for the stats breakdowns.
 (function () {
-  const BLOOMS = ["\u{1F337}", "\u{1F338}", "\u{1F339}", "\u{1F33A}", "\u{1F33B}", "\u{1F33C}", "\u{1F340}"];
+  // ---------- Procedural flowers ----------
+  // Each flower is generated deterministically from an integer seed, so a given
+  // index always grows the same bloom. Varying petal count, shape, colors,
+  // layering and center gives effectively unlimited flower types while staying
+  // on the pink/rose/lilac theme.
+  const HUE_BANDS = [
+    [330, 358], // pink
+    [300, 330], // magenta / orchid
+    [262, 296], // lilac / purple
+    [12, 42], // peach / warm
+    [348, 372], // rose / red-pink (wraps past 360)
+  ];
+
+  function rngFromSeed(seed) {
+    let s = (seed * 2654435761) >>> 0;
+    s = s || 1;
+    return function () {
+      s ^= s << 13; s >>>= 0;
+      s ^= s >> 17;
+      s ^= s << 5; s >>>= 0;
+      return (s >>> 0) / 4294967296;
+    };
+  }
+
+  function flowerSVG(seed) {
+    const rng = rngFromSeed((seed | 0) + 1);
+    const band = HUE_BANDS[Math.floor(rng() * HUE_BANDS.length)];
+    const hue = Math.round(band[0] + rng() * (band[1] - band[0])) % 360;
+    const petals = 5 + Math.floor(rng() * 5); // 5..9
+    const len = 30 + rng() * 14;
+    const wid = 9 + rng() * 11;
+    const sat = 72 + rng() * 20;
+    const lTip = 88 + rng() * 7;
+    const lBase = 60 + rng() * 14;
+    const rot = Math.round(rng() * 360);
+    const tipCtrl = 0.78 + rng() * 0.18;
+    const centerPalette = ["#ffd84d", "#ffc73a", "#ffb703", "#fff0a8", "#ff9ec9", "#ffe08a"];
+    const center = centerPalette[Math.floor(rng() * centerPalette.length)];
+    const cR = 8 + rng() * 5;
+    const layered = rng() < 0.55;
+    const uid = "pf" + ((seed | 0) >>> 0).toString(36) + Math.floor(rng() * 46655).toString(36);
+
+    const petalPath = (L, W, tc) =>
+      `M0 0 C ${W.toFixed(1)} ${(-L * 0.32).toFixed(1)}, ${(W * 0.72).toFixed(1)} ${(-L * tc).toFixed(1)}, 0 ${(-L).toFixed(1)} ` +
+      `C ${(-W * 0.72).toFixed(1)} ${(-L * tc).toFixed(1)}, ${(-W).toFixed(1)} ${(-L * 0.32).toFixed(1)}, 0 0 Z`;
+
+    const grad =
+      `<radialGradient id="${uid}" cx="50%" cy="80%" r="78%">` +
+      `<stop offset="0%" stop-color="hsl(${hue} ${sat.toFixed(0)}% ${Math.min(96, lTip).toFixed(0)}%)"/>` +
+      `<stop offset="100%" stop-color="hsl(${hue} ${sat.toFixed(0)}% ${lBase.toFixed(0)}%)"/>` +
+      `</radialGradient>`;
+    const gradInner = layered
+      ? `<radialGradient id="${uid}i" cx="50%" cy="80%" r="78%">` +
+        `<stop offset="0%" stop-color="hsl(${(hue + 12) % 360} ${sat.toFixed(0)}% ${Math.min(97, lTip + 3).toFixed(0)}%)"/>` +
+        `<stop offset="100%" stop-color="hsl(${(hue + 12) % 360} ${sat.toFixed(0)}% ${Math.min(82, lBase + 12).toFixed(0)}%)"/>` +
+        `</radialGradient>`
+      : "";
+    const stroke = `hsl(${hue} ${sat.toFixed(0)}% ${Math.max(40, lBase - 14).toFixed(0)}%)`;
+
+    const step = 360 / petals;
+    let petalsSvg = "";
+    for (let k = 0; k < petals; k++) {
+      petalsSvg += `<path d="${petalPath(len, wid, tipCtrl)}" fill="url(#${uid})" stroke="${stroke}" stroke-width="0.8" transform="rotate(${(k * step).toFixed(1)})"/>`;
+    }
+    let innerSvg = "";
+    if (layered) {
+      const L2 = len * 0.62, W2 = wid * 0.72;
+      for (let k = 0; k < petals; k++) {
+        innerSvg += `<path d="${petalPath(L2, W2, tipCtrl)}" fill="url(#${uid}i)" stroke="${stroke}" stroke-width="0.6" transform="rotate(${(k * step + step / 2).toFixed(1)})"/>`;
+      }
+    }
+    let dots = "";
+    const dotN = 4 + Math.floor(rng() * 5);
+    for (let d = 0; d < dotN; d++) {
+      const a = ((360 / dotN) * d) * Math.PI / 180;
+      const rr = cR * 0.45;
+      dots += `<circle cx="${(Math.cos(a) * rr).toFixed(1)}" cy="${(Math.sin(a) * rr).toFixed(1)}" r="${(cR * 0.16).toFixed(1)}" fill="rgba(150,95,25,0.5)"/>`;
+    }
+
+    return (
+      `<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">` +
+      `<defs>${grad}${gradInner}</defs>` +
+      `<g transform="rotate(${rot})">${petalsSvg}${innerSvg}</g>` +
+      `<circle cx="0" cy="0" r="${cR.toFixed(1)}" fill="${center}"/>` +
+      `<g transform="rotate(${rot})">${dots}</g>` +
+      `</svg>`
+    );
+  }
 
   function study() {
     if (!App.data.study) App.data.study = { daily: {}, running: null };
@@ -208,7 +295,7 @@
     for (let i = 0; i < n; i++) {
       const span = document.createElement("span");
       span.className = "garden-bloom";
-      span.textContent = BLOOMS[i % BLOOMS.length];
+      span.innerHTML = flowerSVG(i);
       span.style.animationDelay = (i % 10) * 0.08 + "s";
       container.appendChild(span);
     }
@@ -223,7 +310,7 @@
     for (let i = 0; i < n; i++) {
       const span = document.createElement("span");
       span.className = "earned-bloom";
-      span.textContent = BLOOMS[i % BLOOMS.length];
+      span.innerHTML = flowerSVG(i);
       // Deterministic-ish scatter so it does not jump around every repaint.
       const seed = (i * 97) % 100;
       const seed2 = (i * 53) % 100;
@@ -348,6 +435,7 @@
     mountWidget,
     renderGarden,
     paintBackground,
+    flowerSVG,
     daySeries,
     weekSeries,
     monthSeries,
