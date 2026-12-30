@@ -3,7 +3,7 @@
 // cross-origin requests (GitHub API, Google), so data stays live and private.
 // Bump this version whenever the app shell (HTML/CSS/JS/icons) changes so
 // clients install a fresh service worker and re-cache the updated files.
-const CACHE = "petal-v3";
+const CACHE = "petal-v4";
 
 const APP_SHELL = [
   "./",

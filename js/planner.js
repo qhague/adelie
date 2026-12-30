@@ -61,6 +61,20 @@
       text.title = "Double-click to edit";
       text.addEventListener("dblclick", () => beginEdit(li, dayKey, task));
     }
+    // Mark tasks that rolled over from an earlier day (only while still on
+    // today and unfinished).
+    if (task.carriedFrom && !task.done && dayKey === App.todayKey()) {
+      const from = App.fromKey(task.carriedFrom).toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+      const badge = document.createElement("span");
+      badge.className = "task-carried";
+      badge.textContent = "\u21AA from " + from;
+      badge.title = "Carried over from " + from;
+      text.appendChild(badge);
+    }
 
     const actions = document.createElement("div");
     actions.className = "task-actions";

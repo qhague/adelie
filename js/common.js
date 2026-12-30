@@ -75,6 +75,44 @@
     const done = tasks.filter((t) => t.done).length;
     return { total: tasks.length, done, left: tasks.length - done };
   }
+  // Carry any unfinished task from a past day forward to today. Completed tasks
+  // stay on their original day as history. Runs on load, so a task left undone
+  // at the end of a day shows up on the next day the app is opened. Returns true
+  // if anything moved (so the caller can persist the change).
+  function rolloverTasks() {
+    if (!App.data || !App.data.days) return false;
+    const today = todayKey();
+    const carried = [];
+    let moved = 0;
+    // Oldest-first so carried tasks keep their relative order.
+    Object.keys(App.data.days)
+      .filter((k) => k < today)
+      .sort()
+      .forEach((k) => {
+        const tasks = App.data.days[k];
+        const keep = [];
+        tasks.forEach((t) => {
+          if (t.done) {
+            keep.push(t);
+          } else {
+            moved++;
+            carried.push({
+              ...t,
+              carriedFrom: t.carriedFrom || k,
+              updatedAt: new Date().toISOString(),
+            });
+          }
+        });
+        if (keep.length) App.data.days[k] = keep;
+        else delete App.data.days[k];
+      });
+    if (!moved) return false;
+    const todays = App.data.days[today] || [];
+    // Overdue tasks sit at the top of today's list.
+    App.data.days[today] = carried.concat(todays);
+    return true;
+  }
+
   function globalStats() {
     let total = 0;
     let done = 0;
@@ -182,6 +220,8 @@
       App.data = Store.emptyData();
       setSaveStatus("error", err.message);
     }
+    // Shift any unfinished tasks from past days onto today, then persist.
+    if (rolloverTasks()) scheduleSave("Carry over unfinished tasks");
     if (window.GCal && window.GCal.init) window.GCal.init();
     if (window.StudyTimer && window.StudyTimer.paintBackground) {
       window.StudyTimer.paintBackground();
@@ -257,6 +297,7 @@
     // data helpers
     tasksFor,
     setTasks,
+    rolloverTasks,
     countsFor,
     globalStats,
     // save

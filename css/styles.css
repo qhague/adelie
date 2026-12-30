@@ -236,6 +236,18 @@ a { color: inherit; }
 .task-check:checked::after { content: "\2713"; color: #fff; font-size: 0.85rem; font-weight: 700; }
 .task-text { flex: 1; color: var(--rose-text); word-break: break-word; }
 .task-item.is-done .task-text { text-decoration: line-through; color: var(--rose-muted); }
+.task-carried {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--blush);
+  color: var(--hot-pink-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 .task-edit-input { flex: 1; font-family: inherit; font-size: 1rem; padding: 0.3rem 0.5rem; border-radius: 8px; border: 2px solid var(--hot-pink); color: var(--rose-text); outline: none; min-width: 0; }
 .task-actions { display: flex; gap: 0.3rem; flex: 0 0 auto; }
 .icon-btn { border: none; background: var(--blush); color: var(--rose-text); width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; display: grid; place-items: center; transition: background 0.12s ease, color 0.12s ease; }
